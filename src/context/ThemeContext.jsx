@@ -1,0 +1,31 @@
+import React, { createContext, useContext, useEffect, useState } from 'react'
+
+const ThemeContext = createContext(null)
+
+export function ThemeProvider({ children }) {
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem('subtrack_theme') === 'dark' }
+    catch { return false }
+  })
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (dark) {
+      root.classList.add('dark')
+      localStorage.setItem('subtrack_theme', 'dark')
+    } else {
+      root.classList.remove('dark')
+      localStorage.setItem('subtrack_theme', 'light')
+    }
+  }, [dark])
+
+  return (
+    <ThemeContext.Provider value={{ dark, toggle: () => setDark(d => !d) }}>
+      {children}
+    </ThemeContext.Provider>
+  )
+}
+
+export function useTheme() {
+  return useContext(ThemeContext)
+}
